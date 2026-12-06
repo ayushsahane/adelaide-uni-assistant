@@ -52,7 +52,7 @@ class GeminiEmbedder:
 
     def __init__(self, model: str = config.EMBED_MODEL, dim: int = config.EMBED_DIM):
         from google import genai
-        self.client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+        self.client = genai.Client(api_key=os.environ["GEMINI_API_KEY"].strip())
         self.model, self.dim = model, dim
         self.tpm = int(os.getenv("COMPASS_EMBED_TPM", "25000"))
         self._window: list[tuple[float, int]] = []
@@ -147,7 +147,7 @@ class GeminiLLM:
 
     def __init__(self, model: str = config.CHAT_MODEL):
         from google import genai
-        self.client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+        self.client = genai.Client(api_key=os.environ["GEMINI_API_KEY"].strip())
         fallbacks = [m.strip() for m in os.getenv(
             "COMPASS_FALLBACK_MODELS", "gemini-3.5-flash-lite,gemini-3.5-flash,gemini-3.1-flash-lite").split(",")
             if m.strip()]

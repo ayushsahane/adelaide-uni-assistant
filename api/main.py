@@ -87,10 +87,43 @@ def _check_rate(request: Request) -> None:
     _daily["count"] += 1
 
 
+def friendly_error(e: Exception) -> str:
+    """Turn provider errors into a message that says what actually went wrong (never includes secrets)."""
+    text, name = str(e), type(e).__name__
+    if "location is not supported" in text:
+        return ("The AI provider is blocking requests from this server's region, so Compass can't answer right now. "
+                "(Site owner: redeploy the server in a US region, e.g. Render Oregon.)")
+    if any(k in text for k in ("API_KEY_INVALID", "API key not valid", "API key expired", "PERMISSION_DENIED",
+                               "401", "403", "UNAUTHENTICATED")):
+        return ("Compass's AI key is missing, expired or invalid, so it can't answer right now. "
+                "(Site owner: check the GEMINI_API_KEY setting on the server.)")
+    if "429" in text or "RESOURCE_EXHAUSTED" in text:
+        return "The AI service is busy or today's free limit is used up. Please wait a moment and try again."
+    if "NOT_FOUND" in text or "no longer available" in text:
+        return "The AI model Compass uses isn't available right now. (Site owner: check COMPASS_CHAT_MODEL.)"
+    if any(k in name for k in ("Connect", "Timeout", "Network")) or "SSL" in text:
+        return "Couldn't reach the AI service (the connection dropped). Please try again."
+    return f"Something went wrong answering that ({name}). Please try again."
+
+
 # ------------------------------------------------------------ API
 @app.get("/api/health")
 def health():
     return {"status": "ok", "provider": config.PROVIDER, "chunks": len(index.chunks), "courses": len(index.courses)}
+
+
+@app.get("/api/diagnose")
+def diagnose():
+    """One tiny test call to the AI model, to check the server's key and model (no secrets returned)."""
+    key = os.getenv("GEMINI_API_KEY", "")
+    info = {"provider": config.PROVIDER, "chat_model": config.CHAT_MODEL, "key_present": bool(key),
+            "key_looks_trimmed": key == key.strip(), "index_chunks": len(index.chunks)}
+    try:
+        reply = assistant.llm.generate("Reply with the single word OK.", "Say OK")
+        info.update(ok=True, reply=reply[:20], model_used=getattr(assistant.llm, "model", "offline"))
+    except Exception as e:  # noqa: BLE001
+        info.update(ok=False, error_type=type(e).__name__, message=friendly_error(e))
+    return info
 
 
 @app.get("/api/meta")
@@ -135,13 +168,7 @@ def chat(req: ChatRequest, request: Request):
                 yield json.dumps(ev, ensure_ascii=False) + "\n"
         except Exception as e:  # noqa: BLE001
             log.exception("chat failed")
-            text, name = str(e), type(e).__name__
-            if "429" in text or "RESOURCE_EXHAUSTED" in text:
-                msg = "The AI service is busy right now. Please wait a moment and try again."
-            elif any(k in name for k in ("Connect", "Timeout", "Network")) or "SSL" in text:
-                msg = "Couldn't reach the AI service (the internet connection dropped). Please try again."
-            else:
-                msg = "Something went wrong answering that. Please try again."
+            msg = friendly_error(e)
             yield json.dumps({"type": "error", "message": msg}) + "\n"
 
     return StreamingResponse(events(), media_type="application/x-ndjson",

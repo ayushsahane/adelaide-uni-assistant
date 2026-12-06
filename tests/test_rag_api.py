@@ -93,3 +93,18 @@ def test_phrases():
     from unibot.index import _phrases
     assert "risk notice 1" in _phrases("What is Risk Notice 1?")
     assert "risk notice" in _phrases("What is Risk Notice 1?")
+
+
+def test_friendly_errors_and_diagnose():
+    from api.main import friendly_error
+    assert "key" in friendly_error(RuntimeError("400 INVALID_ARGUMENT API key not valid. Please pass a valid API key."))
+    assert "busy" in friendly_error(RuntimeError("429 RESOURCE_EXHAUSTED"))
+    assert "(ValueError)" in friendly_error(ValueError("x"))
+    d = client.get("/api/diagnose").json()
+    assert d["ok"] is True and "GEMINI" not in str(d)
+
+
+def test_location_error_message():
+    from api.main import friendly_error
+    msg = friendly_error(RuntimeError("400 FAILED_PRECONDITION User location is not supported for the API use."))
+    assert "region" in msg
