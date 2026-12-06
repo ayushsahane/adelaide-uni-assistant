@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+data/raw/
+eval/results/
+eval/candidates.jsonl
+web/node_modules/
+web/dist/
+.DS_Store
+web/tsconfig.tsbuildinfo

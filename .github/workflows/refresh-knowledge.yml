@@ -1,0 +1,48 @@
+name: Refresh university knowledge
+
+# Re-downloads Adelaide University's pages and rebuilds the index automatically,
+# then commits it. Render sees the new commit and redeploys by itself.
+on:
+  schedule:
+    - cron: "17 16 1 * *"     # 1st of every month, ~2:47am Adelaide time
+  workflow_dispatch: {}         # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -r requirements.txt
+      - name: Crawl public pages (polite, ~20 min)
+        run: python scripts/crawl.py --refresh
+      - name: Build index
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/build_index.py
+      - name: Sanity check (don't publish a broken index)
+        run: |
+          python - <<'EOF'
+          import json
+          m = json.load(open("data/index/meta.json"))
+          print(m)
+          assert m["provider"] == "gemini", "index was not built with Gemini (is the GEMINI_API_KEY secret set?)"
+          assert m["pages"] >= 100 and m["chunks"] >= 300, "too few pages: the crawl probably failed"
+          EOF
+      - run: pytest -q
+      - name: Commit the new index
+        run: |
+          git config user.name "compass-bot"
+          git config user.email "compass-bot@users.noreply.github.com"
+          git add data/index
+          if git diff --cached --quiet; then
+            echo "University pages unchanged, nothing to commit."
+          else
+            git commit -m "Refresh knowledge index ($(date -u +%Y-%m-%d))"
+            git push
+          fi

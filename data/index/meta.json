@@ -1,0 +1,10 @@
+{
+ "built_at": "2026-12-06T02:25:21+00:00",
+ "embedder": "local:minishlab/potion-retrieval-32M",
+ "dim": 512,
+ "pages": 1206,
+ "chunks": 10809,
+ "courses": 804,
+ "oldest_page": "2026-12-06",
+ "newest_page": "2026-12-06"
+}

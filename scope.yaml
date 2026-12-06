@@ -1,0 +1,53 @@
+# What the crawler is allowed to collect from Adelaide University's public website.
+# Edit this file to widen or narrow the assistant's knowledge, then re-run:
+#   python scripts/crawl.py && python scripts/build_index.py
+
+site: https://adelaide.edu.au
+user_agent: "CompassStudentProjectBot/1.0 (+https://github.com/ayushsahane/adelaide-uni-assistant)"
+delay_seconds: 1.0        # pause between requests, be polite
+max_pages: 1500           # hard safety cap
+
+# Pages to start from (links inside allowed areas are followed)
+seeds:
+  - /students/
+  - /students/manage-study/enrolment/
+  - /students/manage-study/academic-calendar/
+  - /students/manage-study/assessments-exams/
+  - /students/student-services/student-assist/
+  - /students/student-services/international-student/
+  - /students/student-services/finances/
+  - /students/student-services/academic-support/
+  - /students/student-services/complaints-appeals/
+  - /about/policies/
+  - /study/international-students/
+  - /about/faqs/
+
+# A page is collected only if its path starts with one of these
+allow_prefixes:
+  - /students/
+  - /about/policies/
+  - /about/faqs/
+  - /study/international-students/
+  - /study/courses/
+  - /study/degrees/
+
+# ...and does not start with one of these (legacy content from the predecessor universities)
+deny_prefixes:
+  - /student/            # old University of Adelaide pages (note: singular)
+  - /policies/           # old University of Adelaide policy library
+  - /study/degrees/legacy/
+  - /study/degrees/online/
+  - /study/degrees/compare-degrees/
+  - /study/international-students/find-an-education-agent/
+
+# Course pages (/study/courses/<code>/) are kept only for these subject areas
+course_subjects: [COMP, INFO, MATH, STAT]
+
+# Degree pages (/study/degrees/<slug>/) are kept only if the slug contains one of these
+degree_keywords:
+  - computer-science
+  - information-technology
+  - artificial-intelligence
+  - data-science
+  - cyber-security
+  - software-engineering
