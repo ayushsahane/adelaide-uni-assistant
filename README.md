@@ -8,7 +8,6 @@ links to the official page it came from, and it says "I couldn't find this" inst
 
 **Live demo:** _add your Render link here_
 
-<!-- After deploying, save a screenshot as docs/screenshot.png and uncomment: ![Compass screenshot](docs/screenshot.png) -->
 
 ## What it does
 
@@ -71,7 +70,6 @@ React + TypeScript (Vite) · Docker · GitHub Actions · Render
 
 ## Run it yourself
 
-See **[SETUP_MAC.md](SETUP_MAC.md)** (step by step) and **[DEPLOY.md](DEPLOY.md)** (free hosting on Render).
 
 ```bash
 python3.13 -m venv .venv && source .venv/bin/activate
