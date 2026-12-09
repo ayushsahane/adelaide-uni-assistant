@@ -6,7 +6,7 @@ links to the official page it came from, and it says "I couldn't find this" inst
 
 > Unofficial student project. Not affiliated with or endorsed by Adelaide University.
 
-**Live demo:** _add your Render link here_
+**Live demo:** https://compass-uni-us.onrender.com/
 
 
 ## What it does
